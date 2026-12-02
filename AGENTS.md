@@ -6,7 +6,31 @@ kueue-workspace/
   kueue-llm-wiki/    # Submodule: Kueue LLM wiki
   branches/          # Gitignored: Kueue copies for working on separate issues
   todo/              # Gitignored: daily TODO files, one per day
+  user-config/       # Gitignored: the developer's own settings
 ```
+
+## User config
+
+This workspace is shared; everything about one developer lives in
+`user-config/AGENTS.md` (gitignored). Read it at the start of every session
+when it exists: it gives the developer's GitHub login, permissions, and
+personal preferences, and where it disagrees with this file, it wins. If it
+doesn't exist, ask the developer for their GitHub login when a task needs it,
+and offer to create the file from `user-config.example/AGENTS.md`.
+
+"The developer" in this file means the person in `user-config/AGENTS.md`.
+
+## Canary
+
+Begin every response with the line `_Kueue Workspace Development (context canary, see AGENTS.md)_` on its own line, followed by a blank line and then your actual message:
+
+```
+_Kueue Workspace Development (context canary, see AGENTS.md)_
+
+<your response>
+```
+
+This is a deliberately trivial marker. If it ever stops appearing, instruction-following is likely degrading (e.g. context rot) — treat the last couple of responses with suspicion, start a fresh session, and re-inject only the essential context before continuing.
 
 ## Where work happens
 
@@ -33,18 +57,43 @@ Kueue's `.gitignore` ignores `testbin/*`, so this file is never committed.
 
 ## Daily TODO
 
-Each day the developer asks for a new TODO file in `todo/`. Each file is
-self-contained, either Markdown (the default) or a single HTML file, and is
-named `yyyy-mm-dd.md` (or `.html`) for its day.
+A TODO is the list of everything in `kubernetes-sigs/kueue` that needs the
+developer's attention today, so nothing is missed. It
+is a fresh snapshot: it is built from scratch from freshly retrieved data,
+never by carrying items over from an earlier file.
 
-To generate a new day's file:
+Each TODO is a new Markdown file, `todo/yyyy-mm-dd.md`, named for today's
+date. Earlier files are history: don't read, change, or carry over from them.
+If today's file already exists, rebuild it from scratch in the same way, and
+keep only the `[x]` marks and `NOTE:` lines of items that are still in the
+new list.
 
-1. Carry over every open `[ ]` item from the latest earlier file. Leave that
-   file as it is, as history. Don't carry over done `[x]` items.
-2. Refresh each carried-over item: new comments, CI results, merges, and
-   anything that changes its priority. Drop items that no longer apply.
-3. Add new items: review requests, mentions, failing PRs, follow-ups.
-4. Sort from highest to lowest priority, then renumber from 1.
+To build a TODO:
+
+1. Retrieve fresh data: run `./collect_data.sh` in `kueue-llm-wiki/`. It
+   syncs every issue and PR (metadata, description, discussion, reviews and
+   inline review comments) into
+   `kueue-llm-wiki/raw/github/kubernetes-sigs__kueue/{issue,pr}-<n>.md` and
+   commits it as `[data-collection]`. If it fails, say so at the top of the
+   TODO and fall back to `gh`.
+2. Find the items in that fresh data: issues and PRs where the developer (their GitHub login from
+   `user-config/AGENTS.md`) is the
+   author, an assignee, or a requested reviewer, is mentioned, or took part
+   in the discussion or reviews. Read the comments yourself; don't trust
+   GitHub search for mentions.
+3. Keep only what needs action now:
+   - The developer's open PRs with unanswered review comments, requested changes,
+     failing CI, merge conflicts or `needs-rebase`, or missing approval or
+     `lgtm`.
+   - Review requests for the developer.
+   - Mentions and replies that wait for the developer's answer.
+   - Issues assigned to the developer, and their issues with new activity.
+   Leave out merged or closed items and threads that need nothing from
+   the developer.
+4. Use `gh` only for what the raw data lacks: CI status and failing test
+   logs, whether review threads are resolved, mergeability, and the comment
+   or thread IDs needed for precise links.
+5. Sort from highest to lowest priority, then number from 1.
 
 Priorities:
 
@@ -66,7 +115,7 @@ the list item:
    NOTE: Optional, written by the developer.
 ```
 
-- The developer marks an item done for the day by changing `[ ]` to `[x]`.
+- The developer marks an item done by changing `[ ]` to `[x]`.
 - Every link points straight at the point of interest, so the developer
   doesn't have to search the page: the exact review thread
   (`#discussion_r<id>`), comment (`#issuecomment-<id>`), failing test log, or
@@ -82,9 +131,9 @@ the list item:
 - If there are no useful links, write `LINKS: none`.
 - `NOTE:` is optional and belongs to the developer, who adds it by hand to
   leave a remark on an item (for example, that it is blocked or what to keep
-  in mind). Never write, change, or remove a `NOTE:`. When carrying an item
-  over to a new day, copy its `NOTE:` as it is, and take it into account
-  when refreshing the item's priority, `DESC:` and `REC ACTION:`.
+  in mind). Never write, change, or remove a `NOTE:`. When rebuilding today's
+  file, copy a kept item's `NOTE:` as it is, and take it into account for the
+  item's priority, `DESC:` and `REC ACTION:`.
 
 ## Commits
 
@@ -163,17 +212,19 @@ against the code when it matters, and say when the wiki has no answer.
 
 ## Manual code review for important features
 
-manual review is labor intensive action, that evaluates approach/code style and etc etc, it is done by me manually so manual review must be done only for core logic and most important code. (Tests documentation and etc is not considered core logic)
+Manual review is done by the developer by hand and takes a lot of effort, so
+keep it to core logic and the most important code. Tests, documentation and
+similar are not core logic.
 
-Review map - review document that splitted like book chapters, from start to finish
+For such a review, the developer gets a review map: a document split into
+chapters like a book, read from start to finish. It is a table of contents of
+the files to review, each with an explanation, ordered so that the review
+starts at the entrypoint and follows the story of the feature or code.
 
-When reviewing important features and code I would like to have a map, like a good book have start -> finish, the same TOC I want to have for files with explanation, I want to start manual review from entrypoint and have a good understanding and good story around the feature/code that I am manually reviewing. 
-
-In some cases I would like to have this review map in some file formats like txt, md or even HTML if visualization is needed
-
-The file name of review map should have this format yyyy-mm-dd_name-of-review-map.extension 
-
-In the review map, write every code reference as a repo-relative path with a line
-number (for example `pkg/controller/jobs/sparkapplication/sparkapplication_webhook.go:140`),
-never a bare `:line` or a file name without its directory, so it can be pasted into
-Ctrl+P in VSCodium to jump straight to that line.
+- Format: Markdown or plain text by default, or HTML when a visualization
+  helps.
+- File name: `yyyy-mm-dd_name-of-review-map.<ext>`.
+- Write every code reference as a repo-relative path with a line number (for
+  example `pkg/controller/jobs/sparkapplication/sparkapplication_webhook.go:140`),
+  never a bare `:line` or a file name without its directory, so it can be
+  pasted into the editor's "go to file" (Ctrl+P) to jump straight to that line.

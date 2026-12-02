@@ -1,3 +1,5 @@
 # Kueue worktrees for issues and batches; see AGENTS.md
 /branches/
 /todo/
+# Per-developer settings; see AGENTS.md
+/user-config/
