@@ -76,9 +76,11 @@ back on the developer's side stays hidden.
 
 To build a TODO:
 
-1. Retrieve fresh data: run `./collect_data.sh` in `kueue-llm-wiki/`. It
-   syncs every issue and PR into `kueue-llm-wiki/raw/github/{issue,pr}-<n>.md`
-   and commits it as `[data-collection]`. Each file has the metadata in its
+1. Retrieve fresh data: run `./collect_data.sh --skip-cve` in
+   `kueue-llm-wiki/`. The TODO does not use CVEs, and the CVE step takes
+   about 3 minutes. The script syncs every issue and PR into
+   `kueue-llm-wiki/raw/github/{issue,pr}-<n>.md` and commits it as
+   `[data-collection]`. Each file has the metadata in its
    frontmatter, the description, the timeline with comment permalinks, and
    the review threads. `kueue-llm-wiki/AGENTS.md` lists the fields. If the
    script fails, say so at the top of the TODO and fall back to `gh`.
