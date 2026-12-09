@@ -280,7 +280,15 @@ that area. This applies also when the developer does not name the wiki.
   grep the wiki: a list of file names does not give the context.
 - Use the page for the "why", the history (PRs and issues) and the code map.
   Then check the facts that matter in the code, because a page can be stale.
-- If a page is wrong or stale, say so in your answer.
+- The code is the truth. The wiki documents what the code on main does, not
+  what a KEP or a PR description says. If the code and a KEP disagree, the
+  code behaviour wins.
+- If a page and the code disagree, say so in your answer. Then write an
+  errata report, one for each wrong fact, from the template
+  `kueue-llm-wiki/.github/ISSUE_TEMPLATE/errata.md`. Save it as
+  `kueue-llm-wiki/errata/<yyyy-mm-dd>-<page>-<short-name>.md` (gitignored).
+  The developer maintains the wiki, so do not open an issue for it. The rules
+  are in "Errata" in `kueue-llm-wiki/AGENTS.md`.
 
 ## Kueue terms
 
