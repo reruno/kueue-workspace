@@ -266,12 +266,21 @@ skill support reads the `SKILL.md` when its description fits the task.
 `.claude/skills` is a symlink to `.agents/skills`, so Claude Code finds the
 skills.
 
-## Answering questions
+## Answering questions and Kueue code work
 
 When a question about Kueue comes up (architecture, scheduling, preemption,
 quotas, integrations, history, why something is the way it is), read the wiki
 first: start at `kueue-llm-wiki/wiki/index.md`, then the relevant pages. Check
 against the code when it matters, and say when the wiki has no answer.
+
+Before you review, fix, design or explain Kueue code, read the wiki page for
+that area. This applies also when the developer does not name the wiki.
+
+- Find the page in `kueue-llm-wiki/wiki/index.md` and read it. Do not only
+  grep the wiki: a list of file names does not give the context.
+- Use the page for the "why", the history (PRs and issues) and the code map.
+  Then check the facts that matter in the code, because a page can be stale.
+- If a page is wrong or stale, say so in your answer.
 
 ## Kueue terms
 
