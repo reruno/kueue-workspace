@@ -68,19 +68,27 @@ If today's file already exists, rebuild it from scratch in the same way, and
 keep only the `[x]` marks and `NOTE:` lines of items that are still in the
 new list.
 
+When the developer asks what to do, or for the TODO, always build it from
+fresh data as below. Never answer from an existing TODO file, even today's
+or last evening's: authors push and comment between runs. Re-check every
+item, including ones that were waiting on authors, so that nothing that is
+back on the developer's side stays hidden.
+
 To build a TODO:
 
 1. Retrieve fresh data: run `./collect_data.sh` in `kueue-llm-wiki/`. It
-   syncs every issue and PR (metadata, description, discussion, reviews and
-   inline review comments) into
-   `kueue-llm-wiki/raw/github/kubernetes-sigs__kueue/{issue,pr}-<n>.md` and
-   commits it as `[data-collection]`. If it fails, say so at the top of the
-   TODO and fall back to `gh`.
-2. Find the items in that fresh data: issues and PRs where the developer (their GitHub login from
-   `user-config/AGENTS.md`) is the
-   author, an assignee, or a requested reviewer, is mentioned, or took part
-   in the discussion or reviews. Read the comments yourself; don't trust
-   GitHub search for mentions.
+   syncs every issue and PR into `kueue-llm-wiki/raw/github/{issue,pr}-<n>.md`
+   and commits it as `[data-collection]`. Each file has the metadata in its
+   frontmatter, the description, the timeline with comment permalinks, and
+   the review threads. `kueue-llm-wiki/AGENTS.md` lists the fields. If the
+   script fails, say so at the top of the TODO and fall back to `gh`.
+2. Find the items in that fresh data: issues and PRs where the developer
+   (their GitHub login from `user-config/AGENTS.md`) is the author, an
+   assignee, or a requested reviewer, is mentioned, or took part in the
+   discussion or reviews. The frontmatter fields `author`, `assignees`,
+   `requested_reviewers`, `mentioned` and `participants` find them with
+   `grep`. Read the comments yourself; don't trust GitHub search for
+   mentions.
 3. Keep only what needs action now:
    - The developer's open PRs with unanswered review comments, requested changes,
      failing CI, merge conflicts or `needs-rebase`, or missing approval or
@@ -90,9 +98,12 @@ To build a TODO:
    - Issues assigned to the developer, and their issues with new activity.
    Leave out merged or closed items and threads that need nothing from
    the developer.
-4. Use `gh` only for what the raw data lacks: CI status and failing test
-   logs, whether review threads are resolved, mergeability, and the comment
-   or thread IDs needed for precise links.
+4. Use the raw data for the state of open PRs: the CI state and the failed
+   checks with log links (`ci`, `ci_failing`, `## Failing checks`),
+   `mergeable`, `review_decision`, the thread status (`unresolved_threads`,
+   `## Review threads`), and the permalinks of comments and threads. Use
+   `gh` only for what the raw data lacks, for example the text of a failing
+   test log.
 5. Sort from highest to lowest priority, then number from 1.
 
 Priorities:
@@ -135,6 +146,57 @@ the list item:
   file, copy a kept item's `NOTE:` as it is, and take it into account for the
   item's priority, `DESC:` and `REC ACTION:`.
 
+## Writing style: ASD-STE100
+
+Write all text that a person reads in ASD-STE100 (Simplified Technical
+English). This includes:
+
+- Responses to the developer.
+- Commit messages, PR titles, and PR descriptions.
+- GitHub comments, reviews, and replies.
+- Code comments and documentation.
+- TODO files, review maps, and wiki pages.
+
+Your internal reasoning (thinking) can use any style. Tool inputs, code,
+identifiers, and quoted text (comments by other people, logs, error
+messages) stay as they are.
+
+Rules:
+
+1. Write one instruction or one fact in each sentence.
+2. Keep sentences short: 20 words or fewer in procedures and 25 words or
+   fewer in descriptions.
+3. Use the active voice and name the actor. Write "The scheduler admits the
+   workload", not "The workload is admitted".
+4. Use the imperative for instructions. Write "Rebase the branch", not "You
+   should rebase the branch" or "It is worth rebasing the branch".
+5. Use simple tenses only: present, past, and future. Do not use "-ing"
+   forms or perfect tenses ("has agreed") when a simple tense works.
+6. Use one word for one meaning, and use the same word every time. Do not
+   change words for variety.
+7. Use simple, approved words. For example: "do", not "perform"; "use", not
+   "utilize"; "make sure", not "ensure"; "before", not "prior to";
+   "examine", not "inspect"; "start", not "commence".
+8. You can use technical names and technical verbs from Kueue, Kubernetes,
+   Go, Git, and GitHub (`ClusterQueue`, `Workload`, "admit", "preempt",
+   "rebase", "merge"). Write code names in backticks.
+9. Keep noun clusters to 3 words or fewer. Write "the review of the approver
+   list", not "approver list review thread".
+10. Write the condition first, then the action: "If CI fails, examine the
+    log."
+11. Use articles ("the", "a") and "that". Do not remove them to make text
+    shorter.
+12. Write one topic in each paragraph, with 6 sentences or fewer. Use
+    numbered steps for sequences and lists for items in parallel.
+13. Put a warning or a caution before the step it applies to. Start it with
+    the command, then give the reason.
+14. Do not use idioms, slang, filler, or words that only show emotion
+    ("interestingly", "basically", "just").
+
+Upstream formats stay as they are: the PR template sections, the
+`release-note` block, and the `/lgtm`, `/hold` and other Prow commands. Write
+the text inside them in STE.
+
 ## Commits
 
 The developer is the sole owner and author of all code. Never add
@@ -145,63 +207,62 @@ when not obvious, why.
 
 ## Code quality
 
-Apply these principles whenever you write or judge code: coding, making new
-solutions or designs, fixing bugs, refactoring, reviewing existing code, and
-reviewing PRs (your own changes too, before calling them done). When reviewing,
-check against them in order.
+Use these principles for all code work: design, code, fixes, refactors, and
+reviews. Apply them to your own changes before you say that they are done.
+When you review, examine the code against the principles in this order.
 
-Quality code is the simplest correct solution that fits naturally into the
-existing code (KISS: as simple as possible, but not simpler).
+Quality code is the simplest correct change that fits the existing code.
 
-1. **Simple.** Make the smallest clear change that solves the actual problem.
-   Every new function, variable, branch, or special case must justify itself
-   ("do we need it, and why?"). No speculative generality, no unneeded guards
-   or interim variables, and no scope wider than the problem (narrow a
-   generic change down to the integration that needs it).
-2. **Fits the existing code.** The new code should look like it was always
-   there:
-   - Reuse existing helpers, wrappers, interfaces, and patterns before
-     writing new ones. Search for them first.
-   - Follow local conventions for naming, structure, and API symmetry
-     (for example `Annotation(k, v)` like the existing `Label(k, v)`).
-   - Put logic where it conceptually belongs, not wherever it is easiest to
-     call.
-   - Treat the same field or concept the same way in every code path.
-3. **Reusable and flexible where it pays off.** Extract a helper when logic
-   actually repeats (for example identical across Job integrations) or when a
-   function does too much. Keep helpers as general as their names suggest,
-   and no more. Extend through existing extension points (`GenericJob`,
-   optional interfaces) rather than new abstractions. Some features need
-   flexibility; don't add it by default.
-4. **Clear and honest.** Names say exactly what a thing is or does. Comments
-   describe what the code does, not what it intends to do. No spaghetti: one
-   function does one job and reads top to bottom.
-5. **Correct.** Simplicity never excuses missing edge cases or tests: upgrade
-   safety, both feature-gate states, scheduler invariants, behaviour at scale.
-6. **One concern per change.** Keep refactors and fixes in separate PRs.
+1. **Simple.**
+   - Change only the lines that the fix needs. Move code without changes.
+   - Delete guards, variables, and parameters that change nothing. Derive
+     state when you can.
+   - Add code together with its first user. Export only what other packages
+     use.
+   - Write the simpler code first. Use numbers to prove a performance claim.
+2. **Fits the existing code.** The new code looks as if it was always there.
+   - Search for existing helpers and reuse them. If two components make the
+     same decision, they call one function.
+   - Follow the local names, structure, and terms of Kueue.
+   - Apply each change to the sibling integrations and to every similar
+     place.
+   - Put the code where it belongs. Extend the existing extension points
+     (`jobframework` hooks, `GenericJob`) before you add new interfaces.
+3. **One concern for each change.**
+   - Send side fixes and refactors as separate PRs. Merge preparation PRs
+     first.
+   - Change only the case that the issue names. Keep all other cases as they
+     are on `main`.
+   - Take API changes and new mechanisms through a KEP first.
+4. **Clear.**
+   - Give names that match the behaviour. If the behaviour changes, change
+     the name.
+   - Write comments that tell why. Delete comments that only repeat the code.
+   - Update the comments and the docs that the change makes stale.
+5. **Correct.** Simplicity is not a reason to miss edge cases.
+   - Keep the Kueue invariants. Charge quota exactly. Write only the fields
+     that Kueue owns. Release every finalizer, gate, and reservation.
+   - Do not expect a fixed event order or a fresh cache. Examine each
+     possible interleaving.
+   - Stop a bad state where it starts, not later in the flow.
+   - Make sure that a new eviction or preemption trigger cannot loop.
+   - Put new logic behind a feature gate. Keep users working across
+     upgrades, downgrades, and both gate states.
+6. **Tested.**
+   - Show that each new test fails without the change.
+   - Test at the lowest level that shows the behaviour, through the entry
+     point.
+   - Add rows to the existing table tests. Do not change the existing cases.
+   - Test both gate states.
 
-The project-wide process bar (tests, API versioning, logging policy, release
-notes) is in `kueue-llm-wiki/wiki/code-quality.md`; the reviewer profiles
-linked from it show how maintainers apply these principles.
+The `maintainers-review` skill has a detailed checklist with precedents from
+Kueue reviews. The project process bar (tests, API versions, the logging
+policy, release notes) is in `kueue-llm-wiki/wiki/code-quality.md`.
 
-You may use the ponytail skills (below) for code quality: `ponytail` while
-writing code, `ponytail-review` to review a change or PR, `ponytail-audit` to
-audit a package or folder.
-
-### Ponytail skills
-
-Skills live in `.agents/skills/<name>/SKILL.md`, a vendor-neutral place: an
-agent without native skill support reads the `SKILL.md` when its description
-fits the task. `.claude/skills` is a symlink to it, so Claude Code finds them.
-
-`.agents/skills/` has the ponytail skills, vendored from
-https://github.com/DietrichGebert/ponytail (MIT, commit `96608e0`):
-`ponytail` (smallest complete change), `ponytail-review` (review a diff),
-`ponytail-audit` (audit a folder or repo), `ponytail-debt` (list `shortcut:`
-markers). They back up the principles above; where they disagree, this file
-wins. Never put `shortcut:` or `ponytail:` marker comments in Kueue code:
-upstream reviewers ask to remove them. Say the limit in a normal comment, or
-in the PR description.
+Skills are in `.agents/skills/<name>/SKILL.md`. An agent without native
+skill support reads the `SKILL.md` when its description fits the task.
+`.claude/skills` is a symlink to `.agents/skills`, so Claude Code finds the
+skills.
 
 ## Answering questions
 
@@ -209,6 +270,43 @@ When a question about Kueue comes up (architecture, scheduling, preemption,
 quotas, integrations, history, why something is the way it is), read the wiki
 first: start at `kueue-llm-wiki/wiki/index.md`, then the relevant pages. Check
 against the code when it matters, and say when the wiki has no answer.
+
+## Kueue terms
+
+Use these words with these meanings in all work on Kueue: code, reviews,
+comments, TODO files and wiki pages. The full glossary (about 170 terms) is
+`kueue-llm-wiki/wiki/glossary.md`.
+
+- **Job**: the user object that Kueue manages, for example a `batch/v1` Job, JobSet, RayJob or Pod group.
+- **Workload**: the Kueue object (`kueue.Workload`) that represents one job for quota and admission. It is not the job.
+- **PodSet**: one group of identical Pods in `spec.podSets` of a Workload, with `count` and an optional `minCount`.
+- **PodSetAssignment**: the admission result for one PodSet in `status.admission`: flavors, usage, count, topology.
+- **ClusterQueue (CQ)**: cluster-scoped object that owns quota and admits Workloads.
+- **LocalQueue (LQ)**: namespaced object that points to one ClusterQueue. Jobs select it with the `kueue.x-k8s.io/queue-name` label.
+- **Cohort**: a group of ClusterQueues that share unused quota. It does not admit Workloads. Cohorts can have a parent (hierarchical Cohorts).
+- **ResourceFlavor (RF)**: object that describes a kind of resource, usually a group of nodes.
+- **Flavor fungibility**: the ClusterQueue policy (`whenCanBorrow`, `whenCanPreempt`) for when the scheduler tries the next flavor. It is not a ResourceFlavor.
+- **Nominal quota**: the quota that a ClusterQueue owns for one flavor and resource.
+- **borrowingLimit**: the maximum that a ClusterQueue can borrow from its Cohort. Empty means no limit.
+- **lendingLimit**: the maximum of its unused nominal quota that a ClusterQueue lends to its Cohort.
+- **Quota reservation**: the Kueue scheduler locks quota for a Workload. It sets `QuotaReserved` and writes `status.admission`.
+- **Admission**: the Workload can start. It needs a quota reservation, TAS node fit (if used), and all AdmissionChecks `Ready`. It sets `Admitted`.
+- **AdmissionCheck (AC)**: a generic gate after quota reservation. A controller sets its state: `Pending`, `Ready`, `Retry` or `Rejected`.
+- **ProvisioningRequest**: one built-in AdmissionCheck that asks the Cluster Autoscaler for nodes. It is not the generic mechanism.
+- **Eviction**: Kueue removes the quota from an admitted Workload and stops the job, with a reason in the `Evicted` condition.
+- **Preemption**: eviction to make space for another Workload. It is one reason for eviction.
+- **Deactivation**: `spec.active: false`. Kueue evicts the Workload and does not requeue it.
+- **Requeueing**: Kueue puts a pending Workload back in its queue, for example after an eviction.
+- **Re-admission**: a new admission after an eviction. It needs a new quota reservation.
+- **WaitForPodsReady**: after admission, Kueue evicts and requeues a Workload whose Pods are not ready in time.
+- **Kueue scheduler**: decides quota for Workloads. **kube-scheduler** puts Pods on nodes. They are different.
+- **Workload priority**: from a WorkloadPriorityClass or the Pod PriorityClass. Kueue uses it for queueing and preemption only.
+- **Fair Sharing**: preemption and ordering by Dominant Resource Share (DRS) in a Cohort. **Admission Fair Sharing (AFS)** orders by past usage, without preemption.
+- **TAS**: Topology-Aware Scheduling. Kueue places the Pods of a PodSet in one topology domain, for example a rack.
+- **MultiKueue (MK)**: an AdmissionCheck that dispatches Workloads from a manager cluster to worker clusters.
+- **WorkloadSlice**: a new Workload for the scale-up of an elastic job. It replaces the old slice.
+- **Variant Workload**: under Concurrent Admission, a copy of a Parent Workload limited to one ResourceFlavor. It is not a WorkloadSlice.
+- **Partial admission**: admits a PodSet with fewer Pods, down to `minCount`. **Partial preemption** shrinks an admitted PodSet later.
 
 ## Manual code review for important features
 
