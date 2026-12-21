@@ -6,3 +6,7 @@
 	path = kueue-llm-wiki
 	url = git@github.com:reruno/kueue-llm-wiki.git
 	branch = main
+[submodule "kueue-math-model"]
+	path = kueue-math-model
+	url = git@github.com:reruno/kueue-math-model.git
+	branch = main

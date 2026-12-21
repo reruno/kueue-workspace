@@ -4,6 +4,7 @@
 kueue-workspace/
   kueue-main/        # Submodule: Kueue, at upstream/main
   kueue-llm-wiki/    # Submodule: Kueue LLM wiki
+  kueue-math-model/  # Submodule: TLA+ model of Kueue, checked with TLC
   branches/          # Gitignored: Kueue copies for working on separate issues
   todo/              # Gitignored: daily TODO files, one per day
   user-config/       # Gitignored: the developer's own settings
@@ -60,7 +61,9 @@ Kueue's `.gitignore` ignores `testbin/*`, so this file is never committed.
 A TODO is the list of everything in `kubernetes-sigs/kueue` that needs the
 developer's attention today, so nothing is missed. It
 is a fresh snapshot: it is built from scratch from freshly retrieved data,
-never by carrying items over from an earlier file.
+never by carrying items over from an earlier file. Each item must link to
+the things that need the developer's attention: the issue, the PR, the review
+thread or the comment.
 
 Each TODO is a new Markdown file, `todo/yyyy-mm-dd.md`, named for today's
 date. Earlier files are history: don't read, change, or carry over from them.
@@ -265,6 +268,27 @@ Skills are in `.agents/skills/<name>/SKILL.md`. An agent without native
 skill support reads the `SKILL.md` when its description fits the task.
 `.claude/skills` is a symlink to `.agents/skills`, so Claude Code finds the
 skills.
+
+## Kueue math model
+
+`kueue-math-model/` is a TLA+ model of Kueue. The TLC model checker examines
+every order of events in a small configuration to find logic issues. Before
+you change the model, read `kueue-math-model/AGENTS.md`. Run `make check` in
+`kueue-math-model/` after each change.
+
+The model pins its own Kueue ref in `kueue-math-model/README.md`. That ref
+can differ from the `kueue-main` checkout. To read the code at that ref, use
+`git -C kueue-main show <ref>:<path>`.
+
+If the model and the code disagree, say so in your answer. Then write an
+errata report, one for each wrong fact, from the template
+`kueue-math-model/.github/ISSUE_TEMPLATE/errata.md`. Save it as
+`kueue-math-model/errata/<yyyy-mm-dd>-<spec>-<short-name>.md` (gitignored).
+If TLC finds a counterexample and the model is believed correct, write a
+finding from `kueue-math-model/.github/ISSUE_TEMPLATE/finding.md` in
+`kueue-math-model/findings/` in the same way. The developer maintains the
+model, so do not open an issue for it. The rules are in "Reports: errata
+and findings" in `kueue-math-model/AGENTS.md`.
 
 ## Answering questions and Kueue code work
 
