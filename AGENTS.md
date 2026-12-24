@@ -273,8 +273,10 @@ skills.
 
 `kueue-math-model/` is a TLA+ model of Kueue. The TLC model checker examines
 every order of events in a small configuration to find logic issues. Before
-you change the model, read `kueue-math-model/AGENTS.md`. Run `make check` in
-`kueue-math-model/` after each change.
+you change the model, read `kueue-math-model/AGENTS.md`. After each change,
+check it in `kueue-math-model/`: if GitHub is available, run
+`make check-ci` (GitHub Actions). If GitHub is not available, run
+`make check` (this machine).
 
 The model pins its own Kueue ref in `kueue-math-model/README.md`. That ref
 can differ from the `kueue-main` checkout. To read the code at that ref, use
